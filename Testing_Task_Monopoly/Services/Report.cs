@@ -52,7 +52,7 @@ namespace Testing_Task_Monopoly.Services
             // Проходим по каждому кошельку и выбираем три самые большие расходы за указанный месяц и год
             foreach (var wallet in wallets)
             {
-                var topExpenses = wallet.Transactions
+                var topExpenses = wallet.GetTransactions()
                     .Where(t => t.Type == TransactionType.EXPENSE && t.Date.Month == month && t.Date.Year == year)
                     .OrderByDescending(t => Math.Abs(t.Amount))
                     .Take(3)

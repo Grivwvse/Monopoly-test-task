@@ -1,9 +1,11 @@
 ﻿
+using System.Xml.Serialization;
 using Testing_Task_Monopoly.Models;
 using Testing_Task_Monopoly.Services;
 
 public static class Program
 {
+
     private static WalletManager walletManager = new WalletManager();
     public static void Main(string[] args)
     {
@@ -19,6 +21,10 @@ public static class Program
         Console.WriteLine("5. Сгенерировать отчет за месяц");
         Console.WriteLine("6. Заполнить кошелек случайными данными");
         Console.WriteLine("7. Вывести топ 3 расходов из каждого кошелька");
+        Console.WriteLine("8. Экспортировать данные");
+        Console.WriteLine("9. Импортировать данные (текущие состояние будет утерянно!)");
+        Console.WriteLine("10. Сохранить данные в БД");
+        Console.WriteLine("11. Загрузить данные из БД (текущее состояние будет утерянно!)");
         Console.WriteLine("0. Выход");
 
         try
@@ -48,6 +54,18 @@ public static class Program
                     case "7":
                         ShowTopThreeExpenses();
                         break;
+                    case "8":
+                        ExportData();
+                        break;
+                    case "9":
+                        ImportData();
+                        break;
+                    case "10":
+                        SaveChangesToDB();
+                        break;
+                    case "11":
+                        LoadDataFromDB();
+                        break;
                     case "0":
                         exit = true;
                         break;
@@ -60,6 +78,54 @@ public static class Program
         catch (Exception ex)
         {
             Console.WriteLine($"Произошла ошибка: {ex.Message}");
+        }
+    }
+
+
+    private static void SaveChangesToDB()
+    {
+        walletManager.SaveDataToDB();
+    }
+
+    public static void LoadDataFromDB()
+    {
+        walletManager.LoadDataFromDB();
+    }
+
+    private static void ExportData()
+    {
+        Console.WriteLine("\n--Вы вошли в меню Экспорта кошельков--");
+
+        Console.Write("Введите путь для созранения файла: ");
+        string filePath = Console.ReadLine();
+        try
+        {
+            walletManager.ExportData(filePath);
+            Console.WriteLine("Экспорт успешно завершен!");
+        }
+        catch (Exception)
+        {
+
+            throw;
+        }
+    }
+
+    private static void ImportData()
+    {
+        Console.WriteLine("\n--Вы вошли в меню импорта кошельков--");
+        Console.WriteLine("\n--ВАЖОНО!: Все текущие закписи будут перезаписаны!--");
+
+        Console.Write("Введите путь к файлу для импорта: ");
+        string filePath = Console.ReadLine();
+        try
+        {
+            walletManager.ImportData(filePath);
+            Console.WriteLine("Импорт успешно завершен!");
+        }
+        catch (Exception)
+        {
+
+            throw;
         }
     }
 
@@ -171,7 +237,7 @@ public static class Program
         {
             foreach (var transaction in walletManager.GetWalletTransactions(walletId))
             {
-                Console.WriteLine($" {transaction.Id} | {transaction.Date.ToShortDateString()} | {transaction.Description} | {transaction.Amount} {walletManager.GetWalletCurrency(1)}");
+                Console.WriteLine($" {transaction.Id, -2} | {GetDisplayName(transaction.Type)} | {transaction.Date.ToShortDateString()} | {transaction.Description} | {transaction.Amount} {walletManager.GetWalletCurrency(1)}");
             }
 
             Console.WriteLine($"Текущий баланс: {walletManager.GetWalletCurrentBalance(walletId)} {walletManager.GetWalletCurrency(walletId)}");
@@ -273,6 +339,11 @@ public static class Program
 
             Console.WriteLine($"Ошибка при генерации отчета: {ex.Message}");
         }
+    }
+
+    public static string GetDisplayName(this TransactionType type)
+    {
+        return type == TransactionType.INCOME ? "Доход" : "Расход";
     }
 
 }

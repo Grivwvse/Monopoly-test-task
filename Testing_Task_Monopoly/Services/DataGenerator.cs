@@ -31,7 +31,7 @@ namespace Testing_Task_Monopoly.Data
 
             for (int i = 0; i < transactionCount; i++)
             {
-                DateTime date = DateTime.Now.AddDays(-random.Next(0, 90)); // Случайная дата в пределах последних 90 дней
+                DateTime date = DateTime.UtcNow.AddDays(-random.Next(0, 90)); // Случайная дата в пределах последних 90 дней
                 double amount = Math.Round(random.NextDouble() * 20000 - 10000, 2); // Случайная сумма от -10000 до +10000
 
                 Transaction transaction;
@@ -56,7 +56,7 @@ namespace Testing_Task_Monopoly.Data
             }
 
             // Сортируем транзакции по дате
-            wallet.Transactions = wallet.Transactions.OrderBy(t => t.Date).ToList();
+            wallet.SortTransactionsByDate();
             return wallet;
         }
 

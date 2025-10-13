@@ -6,17 +6,19 @@ using System.Threading.Tasks;
 
 namespace Testing_Task_Monopoly.Models
 {
-    // Абстрактный класс для транзакций
+    // Абстрактный класс для транзакций Immutable (неизменяемый)
     public abstract class Transaction
     {
-        public int Id { get; set; }
-        public DateTime Date { get; set; }
-        // virtual для переопредлеления в подклассах, если нужно (Избыточно?)
-        public virtual double Amount { get; set; }
+        public int Id { get; init; }
+        public DateTime Date { get; init; }
+        public double Amount { get; init; }
         // Тип транзакции (доход или расход). Абстрактное автосвойство, чтобы его нужно было реализовать в классах наследников
         public abstract TransactionType Type { get;}
-        public string Description { get; set; }
+        public string Description { get; init; }
 
+        protected Transaction() 
+        { 
+        }
         protected Transaction(int id, DateTime date, double amount,  string description) 
         {
             // Проверка корректности входных данных

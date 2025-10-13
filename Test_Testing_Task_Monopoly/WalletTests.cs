@@ -30,8 +30,8 @@ namespace Test_Testing_Task_Monopoly
             Assert.Equal(name, wallet.Name);
             Assert.Equal(currency, wallet.Currency);
             Assert.Equal(startBalance, wallet.StartBalance);
-            Assert.NotNull(wallet.Transactions);
-            Assert.Empty(wallet.Transactions);
+            Assert.NotNull(wallet.GetTransactions());
+            Assert.Empty(wallet.GetTransactions());
         }
 
         /// <summary>
@@ -111,7 +111,7 @@ namespace Test_Testing_Task_Monopoly
             wallet.AddTransaction(incomeTransaction);
 
             // Assert
-            Assert.Contains(incomeTransaction, wallet.Transactions);
+            Assert.Contains(incomeTransaction, wallet.GetTransactions());
         }
 
         [Fact]

@@ -13,7 +13,7 @@ namespace Testing_Task_Monopoly.Models
         public string Name { get; set; }
         public string Currency { get; set; }
         public double StartBalance { get; set; }
-        public List<Transaction> Transactions { get; set; }
+        private List<Transaction> Transactions { get; set; }
 
 
         public Wallet(int id, string name, string currency, double startBalance)
@@ -30,10 +30,36 @@ namespace Testing_Task_Monopoly.Models
             Transactions = new List<Transaction>();
         }
 
+        /// <summary>
+        /// Получение всех транзакций кошелька (инкапсуляция)
+        /// </summary>
+        /// <returns></returns>
+        public List<Transaction> GetTransactions()
+        {
+            return Transactions;
+        }
+
+        /// <summary>
+        /// Установка списка транзакций 
+        /// </summary>
+        /// <param name="transactions"></param>
+        public void SetTransactions(List<Transaction> transactions)
+        {
+            this.Transactions = transactions;
+        }
+
+        /// <summary>
+        /// Сортировка транзакций по дате
+        /// </summary>
+        public void SortTransactionsByDate()
+        {
+            Transactions = Transactions.OrderBy(t => t.Date).ToList();
+        }
+
         public void AddTransaction(Transaction transaction)
         {
             // Если баланс меньше чем сумма расхода, то транзакция провести нельзя
-            if (transaction.Type == TransactionType.EXPENSE && GetCurrentBalance() + transaction.Amount < 0.0)
+            if (transaction.Type == TransactionType.EXPENSE && GetCurrentBalance() - transaction.Amount < 0.0)
             {
                 throw new InvalidOperationException("Недостаточно средств для проведения расходной транзакции!");
             }
@@ -55,16 +81,16 @@ namespace Testing_Task_Monopoly.Models
 
         public double GetCurrentBalance()
         {
-            // Поскольку Amount у нас положительный для доходов и отрицательный для расходов, то просто суммируем
-            double currentBalance = StartBalance + Transactions.Sum(t => t.Amount);
+            // Текущий баланс кошелька вычисляется как начальный баланс + сумма всех доходов - сумма всех расходов.
+            double currentBalance = StartBalance + Transactions.Where(t => t.Type == TransactionType.INCOME).Sum(t => t.Amount) - Transactions.Where(t => t.Type == TransactionType.EXPENSE).Sum(t => t.Amount);
             return currentBalance;
         }
 
         /// <summary>
         /// Получение доходов за указанный месяц и год
         /// </summary>
-        /// <param name="month">Месяц в формате int. Example - 9</param>
-        /// <param name="year">Год в формате int. Example - 2025</param>
+        /// <param name="month"></param>
+        /// <param name="year"></param>
         /// <returns></returns>
         public double GetMonthlyIncome(int month, int year)
         {

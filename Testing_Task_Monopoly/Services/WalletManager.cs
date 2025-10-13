@@ -81,7 +81,7 @@ namespace Testing_Task_Monopoly.Services
         /// <returns></returns>
         public List<Transaction> GetWalletTransactions(int walletId)
         {
-            return FindWallet(walletId).Transactions;
+            return FindWallet(walletId).GetTransactions();
         }
 
         /// <summary>
@@ -138,7 +138,7 @@ namespace Testing_Task_Monopoly.Services
         public List<TransactionGroup> CreateWalletReport(int walletId, int month, int year)
         {
             var wallet = FindWallet(walletId);
-            var report = Report.GetMonthlyReportIncomesExpense(wallet.Transactions, month, year);
+            var report = Report.GetMonthlyReportIncomesExpense(wallet.GetTransactions(), month, year);
             return report;
 
         }
@@ -163,6 +163,29 @@ namespace Testing_Task_Monopoly.Services
             return Report.GetTopThreeExpensesForAllWallets(wallets, month, year);
         }
 
+        public void ExportData(string filePath)
+        {
+            
+            DataExchange.ExportData(filePath, wallets).Wait();
+        }
+        public void ImportData(string filePath)
+        {
+            wallets = DataExchange.ImportData(filePath).Result;
+            transactionIdCounter = wallets.SelectMany(w => w.GetTransactions()).Max(t => t.Id) + 1;
+
+        }
+
+        public void SaveDataToDB()
+        {
+            DataBaseService.SaveDataToDB(wallets);
+        }
+
+        public void LoadDataFromDB()
+        {
+            wallets = DataBaseService.LoadDataFromDB();
+            transactionIdCounter = wallets.SelectMany(w => w.GetTransactions()).Max(t => t.Id) + 1;
+        }
+
         /// <summary>
         /// Выборка кошелька по Id с проверкой на существование
         /// </summary>
@@ -178,5 +201,6 @@ namespace Testing_Task_Monopoly.Services
             }
             return wallet;
         }
+
     }
 }
